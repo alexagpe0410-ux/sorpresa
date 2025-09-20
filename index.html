@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎁 Sorpresa de Cumpleaños</title>
+<style>
+  body { 
+    font-family: sans-serif; 
+    text-align: center; 
+    background: #222; 
+    color: #fff; 
+    overflow: hidden;
+    padding-top: 50px;
+  }
+  #countdown { font-size:2rem; margin-top:20px; }
+  #sorpresaBtn { 
+    display: none; 
+    margin-top: 20px; 
+    font-size: 1.5rem; 
+    padding: 10px 20px; 
+    cursor: pointer; 
+    border: none; 
+    border-radius: 10px; 
+    background: linear-gradient(90deg, #ff5f6d, #ffc371); 
+    color: #222; 
+  }
+  canvas { position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; }
+</style>
+</head>
+<body>
+<h1>🔒 Espera tu sorpresa...</h1>
+<p id="countdown">Calculando...</p>
+<button id="sorpresaBtn">🎉 Abrir sorpresa 🎉</button>
+
+<canvas id="confetti"></canvas>
+
+<audio id="musica" src="tu-cancion.mp3"></audio> <!-- Pon tu archivo mp3 aquí -->
+
+<script>
+// --- Configuración ---
+const genialLink = "https://view.genially.com/6769ac85f060459233e52a46/interactive-content-genially-sin-titulo"; // Pon tu enlace real
+const targetDate = new Date("Sep 20, 2025 00:00:00"); // Medianoche del 20 de septiembre
+ // 10 segundos desde ahora para probar
+
+// --- Confetti ---
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+class Particle {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.r = Math.random() * 8 + 4;
+    this.d = Math.random() * 50 + 10;
+    this.color = `hsl(${Math.random()*360}, 100%, 50%)`;
+    this.tilt = Math.floor(Math.random()*10) - 10;
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.lineWidth = this.r/2;
+    ctx.strokeStyle = this.color;
+    ctx.moveTo(this.x + this.tilt + this.r/4, this.y);
+    ctx.lineTo(this.x + this.tilt, this.y + this.tilt + this.r/4);
+    ctx.stroke();
+  }
+}
+
+let particles = [];
+for(let i=0;i<100;i++){ particles.push(new Particle()); }
+
+function drawParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p => {
+    p.y += Math.sin(0.01) + 1 + p.r/2;
+    p.x += Math.sin(0.01);
+    if(p.y > canvas.height) p.y = -10;
+    p.draw();
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// --- Cuenta regresiva ---
+const countdownEl = document.getElementById("countdown");
+const btnSorpresa = document.getElementById("sorpresaBtn");
+const musica = document.getElementById("musica");
+
+function updateCountdown() {
+  const now = new Date().getTime();
+  const distance = targetDate - now;
+
+  if(distance > 0){
+    const days = Math.floor(distance / (1000*60*60*24));
+    const hours = Math.floor((distance % (1000*60*60*24)) / (1000*60*60));
+    const minutes = Math.floor((distance % (1000*60*60)) / (1000*60));
+    const seconds = Math.floor((distance % (1000*60)) / 1000);
+    countdownEl.innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+  } else {
+    countdownEl.innerHTML = "🎉 ¡Hora de la sorpresa! 🎉";
+    btnSorpresa.style.display = "inline-block"; // Mostrar el botón
+  }
+}
+
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+// --- Botón para abrir Genially y reproducir música ---
+btnSorpresa.addEventListener("click", () => {
+  musica.play(); // Reproduce música
+  window.open(genialLink, "_blank"); // Abre Genially en nueva pestaña
+});
+
+// --- Ajustar canvas al redimensionar ---
+window.addEventListener("resize", () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
